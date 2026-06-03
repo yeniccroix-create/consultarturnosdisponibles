@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BONH GROUP STUDIO - Reserva Premium</title>
+    <style>
+        :root {
+            --primary: #8da388; /* Soft botanical green */
+            --primary-dark: #6e806a;
+            --bg-overlay: rgba(255, 255, 255, 0.92); /* Translucent white background for cards */
+            --text-dark: #333333;
+            --text-light: #555555;
+            --white: #ffffff;
+            --accent: #e0a388; /* Soft coral tone */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            /* Blurred plant background image */
+            background-image: url('https://images.unsplash.com/photo-1518173946687-a4c8192721f5?q=80&w=1974&auto=format&fit=crop'); 
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            color: var(--text-dark);
+            line-height: 1.6;
+            filter: grayscale(10%);
+        }
+
+        /* Overlay layer for strong background blur effect */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.7); 
+            backdrop-filter: blur(10px); /* Strong blur */
+            z-index: -1;
+        }
+
+        header {
+            background-color: var(--bg-overlay);
+            text-align: center;
+            padding: 50px 20px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: var(--primary-dark);
+            margin-bottom: 12px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        header p {
+            color: var(--text-light);
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 25px;
+            padding-bottom: 60px;
+        }
+
+        /* Booking Policies Card */
+        .info-card {
+            background-color: var(--bg-overlay);
+            border-left: 4px solid var(--primary);
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 35px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.04);
+            backdrop-filter: blur(5px);
+        }
+
+        .info-card h3 {
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+
+        .politicas {
+            border-left: 4px solid var(--accent);
+        }
+
+        .politicas h3 {
+            color: var(--accent);
+        }
+
+        /* Subheadings for groups inside categories */
+        .subgroup-title {
+            color: var(--primary-dark);
+            font-size: 1.3rem;
+            font-weight: 400;
+            margin: 25px 0 15px 5px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            padding-bottom: 5px;
+        }
+
+        /* Category Tabs */
+        .tabs {
+            display: flex;
+            overflow-x: auto;
+            gap: 12px;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            background-color: var(--bg-overlay);
+            border: 1px solid rgba(0,0,0,0.05);
+            padding: 12px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 400;
+            color: var(--text-light);
+            white-space: nowrap;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            background-color: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+            box-shadow: 0 4px 10px rgba(141, 163, 136, 0.3);
+        }
+
+        /* Service List */
+        .services-container {
+            margin-bottom: 50px;
+        }
+
+        .category-panel {
+            display: none;
+        }
+
+        .category-panel.active {
+            display: block;
+        }
+
+        /* NUEVA CLASE PARA LAS IMÁGENES DE CATEGORÍA */
+        .category-banner {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .service-item {
+            background-color: var(--bg-overlay);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.03);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            backdrop-filter: blur(5px);
+            transition: transform 0.2s ease;
+        }
+
+        .service-item:hover {
+            transform: translateY(-3px);
+        }
+
+        .service-info h4 {
+            font-size: 1.2rem;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            font-weight: 400;
+        }
+
+        .service-meta {
+            font-size: 0.95rem;
+            color: var(--text-light);
+        }
+
+        .service-price {
+            font-weight: 500;
+            color: var(--primary-dark);
+            font-size: 1.1rem;
+        }
+
+        .btn-select {
+            background-color: var(--white);
+            color: var(--primary-dark);
+            border: 1px solid var(--primary-dark);
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-select:hover {
+            background-color: var(--primary-dark);
+            color: var(--white);
+        }
+
+        /* Form */
+        .booking-form {
+            background-color: var(--bg-overlay);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            backdrop-filter: blur(5px);
+        }
+
+        .booking-form h3 {
+            color: var(--primary-dark);
+            margin-bottom: 25px;
+            font-weight: 300;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            padding-bottom: 15px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 400;
+            font-size: 1rem;
+            color: var(--text-dark);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid rgba(0,0,0,0.1);
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: rgba(255,255,255,0.8);
+            color: var(--text-dark);
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: var(--white);
+            box-shadow: 0 0 0 3px rgba(141, 163, 136, 0.1);
+        }
+
+        .btn-submit {
+            background-color: #25d366; /* WhatsApp Green */
+            color: var(--white);
+            border: none;
+            width: 100%;
+            padding: 18px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 6px 15px rgba(37, 211, 102, 0.25);
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit:hover {
+            background-color: #1ebd58;
+            box-shadow: 0 8px 20px rgba(37, 211, 102, 0.35);
+        }
+
+        footer {
+            background-color: rgba(0,0,0,0.03);
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+            font-size: 0.95rem;
+            border-top: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* Responsive */
+        @media (max-width: 700px) {
+            header h1 { font-size: 2rem; }
+            .category-banner { height: 150px; margin-bottom: 15px; } /* Ajuste de imagen en celulares */
+            .service-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 18px;
+            }
+            .btn-select { width: 100%; text-align: center; }
+            .booking-form { padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>BONH GROUP STUDIO</h1>
+        <p>📍 Ayacucho 1096, Piso 7, Recoleta</p>
+        <p>🕒 Lunes a Sábados de 10:00 a 20:00 hs</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="info-card politicas">
+            <h3>⚠️ Política de Reservas</h3>
+            <p>• Para confirmar cualquier turno se requiere una **seña del 30%** del valor del servicio.</p>
+            <p>• Las cancelaciones o modificaciones deben realizarse con al menos **24 hs de anticipación**.</p>
+            <p>• Caso contrario, la seña se perderá sin excepción, y se solicitará una nueva para poder reprogramar.</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('unas')">💅 Uñas</button>
+            <button class="tab-btn" onclick="switchTab('hidralips_cat')">💋 NUEVO: Hidralips</button>
+            <button class="tab-btn" onclick="switchTab('pestanas')">👁️ Pestañas y Cejas</button>
+            <button class="tab-btn" onclick="switchTab('masajes')">💆 Masajes</button>
+            <button class="tab-btn" onclick="switchTab('rostro')">✨ Rostro y Podo-estética</button>
+        </div>
+
+        <div class="services-container">
+            
+            <div id="unas" class="category-panel active">
+                <img src="https://images.unsplash.com/photo-1604654894610-df4906b115ee?q=80&w=1000&auto=format&fit=crop" alt="Uñas Premium" class="category-banner">
+                
+                <div class="service-item">
+                    <div class="service-info">
+                        <h4>Manicuría Semipermanente</h4>
+                        <div class="service-meta">⏱️ 45 min | <span class="service-price">$35.000</span></div>
+                    </div>
+                    <button class="btn-select" onclick="selectService('Manicuría Semipermanente ($35.000)')">Seleccionar</button>
+                </div>
+                <div class="service-item">
+                    <div class="service-info">
+                        <h4>Manicuría Tradicional</h4>
+                        <div class="service-meta">⏱️ 30 min | <span class="service-price">$28.000</span></div>
+                    </div>
+                    <button class="btn-select" onclick="selectService('Manicuría Tradicional ($28.000)')">Seleccionar</button>
+                </div>
+                <div class="service-item">
+                    <div class="service-info">
+                        <h4>Construcción de Uñas (Polygel / Acrílico / Gel)</h4>
+                        <div class="service-meta">⏱️ 2 hs 30 min | <span class="service-price">$45.000</span></div>
+                    </div>
+                    <button class="btn-select" onclick="selectService('Construcción de Uñas ($45.000)')">Seleccionar</button>
+                </div>
+                <div class="service-item">
+                    <div class="service-info">
+                        <h4>Uñas Soft Gel</h4>
+                        <div class="service-meta">⏱️ 1 h 30 min | <span class="service-price">$42.000</span></div>
+                    </div>
+                    <button class="btn-select" onclick="selectService('Uñas Soft Gel ($42.000)')">Seleccionar</button>
+                </div>
+                <div class="service-item">
+                    <div class="service-info">
+                        <h4>Pedicuría</h4>
+                        <div class="service-meta">⏱️ 45 min | <span class="service-price">$38.000</span></div>
+                    </div>
+                    <button class="btn-select" onclick="selectService('Pedicuría ($38.000)')">Seleccionar</button>
+                </div>
+                <div class="service-item">
+                    <div class="service-info">
+                        <h4>Nail Art</h4>
+                        <div class="service-meta">⏱️ Variable | <span class="service-price">Depende del diseño (Consultar)</span></div>
+                    </div>
+                    <button class="btn-select" onclick="selectService('Nail Art (Consultar precio)')">Seleccionar</button>
+                </div>
+                <div class="service-item">
+                    <div class="service-info">
+                        <h4>Remoción de Esmaltado (De otro salón)</h4>
+                        <div class="service-meta">⏱️ 20 min | <span class="service-price">$8.000 *</span></div>
+                    </div>
+                    <button class="btn-select" onclick="selectService('Remoción de Esmaltado de otro salón ($8.000)')">Seleccionar</button>
+                </div>
+                <div class="service-item">
+                    <div class="service-info">
+                        <h4>Remoción de Construcción (De otro salón)</h4>
+                        <div class="service-meta">⏱️ 40 min | <span class="service-price">$15.000 *</span></div>
+                    </div>
+                    <button class="btn-select" onclick="selectService('Remoción de Construcción de otro salón ($15.000)')">Seleccionar</button>
+                </div>
+                <div class="service-item">
+                    <div class="service-info">
+                        <h4>Construcción de Uña Esculpida (Por unidad)</h4>
+                        <div class="service-meta">⏱️ 15 min | <span class="service-price">$5.000 cada una</span></div>
+                    </div>
+                    <button class="btn-select" onclick="selectService('Construcción de Uña Esculpida ($5.000 c/u)')">Seleccionar</button>
+                </div>
+
+                <p style="font-size: 0.85rem; color: var(--text-light); margin: -5px 0 15px 5px; font-style: italic;">* Nota: Se aplicará un descuento si reservas un servicio nuevo inmediatamente después de la remoción.</p>
+
+                <div class="subgroup-title">🌿 Tratamientos</div>
+                
+                <div class="service-item">
+                    <div class="service-info">
+                        <h4>Tratamiento de Cuidado de Manos</h4>
+                        <div class="service-meta">⏱️ 20 min | <span class="service-price">$15.000</span></div>
+                        <p style="font-size: 0.9rem; color: var(--text-light); margin-top:4px;">Exfoliación + Hidratación con Parafina + Masaje Relajante y Vapor</p>
+                    </div>
+                    <button class="btn-select" onclick="selectService('Tratamiento de Cuidado de Manos ($15.000)')">Seleccionar</button>
+                </div>
+                <div class="service-item">
+                    <div class="service-info">
+                        <h4>Tratamiento de Cuidado de Pies</h4>
+                        <div class="service-meta">⏱️ 20 min | <span class="service-price">$15.000</span></div>
+                        <p style="font-size: 0.9rem; color: var(--text-light); margin-top:4px;">Exfoliación + Hidratación con Parafina + Masaje Relajante y Vapor</p>
+                    </div>
+                    <button class="btn-select" onclick="selectService('Tratamiento de Cuidado de Pies ($15.000)')">Seleccionar</button>
+                </div>
+            </div>
+
+            <div id="hidralips_cat" class="category-panel">
+                <img src="https://images.unsplash.com/photo-1616683693504-3ea7e9ad6fec?q=80&w=1000&auto=format&fit=crop" alt="Hidralips Labios" class="category-banner">
+                
+                <div class="service-item">
+                    <div class="service-info">
+                        <h4>Hidralips Ultra-Hidratación</h4>
+                        <div class="service-meta">⏱️ 60 min | <span class="service-price">$55.000</span></div>
+                    </div>
+                    <button class="btn-select" onclick="selectService('Hidralips Ultra-Hidratación ($55.000)')">Seleccionar</button>
+                </div>
+            </div>
+
+            <div id="pestanas" class="category-panel">
+                <img src="https://images.unsplash.com/photo-1512496015851-a90fb38ba796?q=80&w=1000&auto=format&fit=crop" alt="Pestañas y Cejas" class="category-banner">
+                
+                <div class="service-item">
+                    <div class="service-info">
+                        <h4>Perfilado de Cejas con Pinza</h4>
+                        <div class="service-meta">⏱️ 20 min | <span class="service-price">$19.000</span></div>
+                    </div>
+                    <button class="btn-select" onclick="selectService('Perfilado de Cejas con Pinza ($19.000)')">Seleccionar</button>
+                </div>
+                <div class="service-item">
+                    <div class="service-info">
+                        <h4>Laminado de Cejas + Perfilado</h4>
+                        <div class="service-meta">⏱️ 15 min | <span class="service-price">$35.000</span></div>
+                    </div>
+                    <button class="btn-select" onclick="selectService('Laminado de Cejas + Perfilado ($35.000)')">Seleccionar</button>
+                </div>
+                <div class="service-item">
+                    <div class="service-info">
+                        <h4>Lifting de Pestañas</h4>
+                        <div class="service-meta">⏱️ 30 min | <span class="service-price">$38.000</span></div>
+                    </div>
+                    <button class="btn-select" onclick="selectService('Lifting de Pestañas ($38.000)')">Seleccionar</button>
+                </div>
+                <div class="service-item">
+                    <div class="service-info">
+                        <h4>Extensiones de Pestañas</h4>
+                        <div class="service-meta">⏱️ 2 hs | <span class="service-price">Desde $38.000</span></div>
+                    </div>
+                    <button class="btn-select" onclick="selectService('Extensiones de Pestañas (Desde $38.000)')">Seleccionar</button>
+                </div>
+            </div>
+
+            <div id="masajes" class="category-panel">
+                <img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?q=80&w=1000&auto=format&fit=crop" alt="Masajes Estética" class="category-banner">
+                
+                <div class="service-item">
+                    <div class="service-info">
+                        <h4>Masaje Descontracturante (Corto)</h4>
+                        <div class="service-meta">⏱️ 30 min | <span class="service-price">Consultar Precio</span></div>
+                    </div>
+                    <button class="btn-select" onclick="selectService('Masaje Descontracturante 30 min')">Seleccionar</button>
+                </div>
+                <div class="service-item">
+                    <div class="service-info">
+                        <h4>Masaje Descontracturante (Completo)</h4>
+                        <div class="service-meta">⏱️ 45 min | <span class="service-price">Consultar Precio</span></div>
+                    </div>
+                    <button class="btn-select" onclick="selectService('Masaje Descontracturante 45 min')">Seleccionar</button>
+                </div>
+            </div>
+
+            <div id="rostro" class="category-panel">
+                <img src="https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?q=80&w=1000&auto=format&fit=crop" alt="Cuidado Facial" class="category-banner">
+                
+                <div class="service-item">
+                    <div class="service-info">
+                        <h4>Limpieza Facial Profunda (Según tipo de piel)</h4>
+                        <div class="service-meta">⏱️ 45 min | <span class="service-price">Consultar Precio</span></div>
+                    </div>
+                    <button class="btn-select" onclick="selectService('Limpieza Facial Profunda 45 min')">Seleccionar</button>
+                </div>
+                <div class="service-item">
+                    <div class="service-info">
+                        <h4>Podo-estética Clínica</h4>
+                        <div class="service-meta">⏱️ 45 min | <span class="service-price">$45.000</span></div>
+                    </div>
+                    <button class="btn-select" onclick="selectService('Podo-estética Clínica ($45.000)')">Seleccionar</button>
+                </div>
+                <div class="service-item">
+                    <div class="service-info">
+                        <h4>Perfilado de Cejas con Pinza</h4>
+                        <div class="service-meta">⏱️ 20 min | <span class="service-price">$19.000</span></div>
+                    </div>
+                    <button class="btn-select" onclick="selectService('Perfilado de Cejas con Pinza ($19.000) - Sección Facial')">Seleccionar</button>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="booking-form" id="formulario-reserva">
+            <h3>Solicitá tu Turno Premium</h3>
+            <form id="appointmentForm" onsubmit="sendToWhatsApp(event)">
+                
+                <div class="form-group">
+                    <label for="service">Servicio Seleccionado</label>
+                    <select id="service" required>
+                        <option value="">-- Selecciona un servicio de la lista --</option>
+                        <optgroup label="Hidralips (NUEVO)">
+                            <option value="Hidralips Ultra-Hidratación ($55.000)">Hidralips Ultra-Hidratación - $55.000</option>
+                        </optgroup>
+                        <optgroup label="Uñas - Servicios Base">
+                            <option value="Manicuría Semipermanente ($35.000)">Manicuría Semipermanente - $35.000</option>
+                            <option value="Manicuría Tradicional ($28.000)">Manicuría Tradicional - $28.000</option>
+                            <option value="Construcción de Uñas ($45.000)">Construcción de Uñas (Polygel/Acrílico/Gel) - $45.000</option>
+                            <option value="Uñas Soft Gel ($42.000)">Uñas Soft Gel - $42.000</option>
+                            <option value="Pedicuría ($38.000)">Pedicuría - $38.000</option>
+                        </optgroup>
+                        <optgroup label="Uñas - Arte y Remociones">
+                            <option value="Nail Art (Consultar precio)">Nail Art - Precio según diseño</option>
+                            <option value="Remoción de Esmaltado de otro salón ($8.000)">Remoción de Esmaltado (Otro Salón) - $8.000</option>
+                            <option value="Remoción de Construcción de otro salón ($15.000)">Remoción de Construcción (Otro Salón) - $15.000</option>
+                            <option value="Construcción de Uña Esculpida ($5.000 c/u)">Construcción de Uña Esculpida - $5.000 cada una</option>
+                        </optgroup>
+                        <optgroup label="Uñas - Tratamientos Spa">
+                            <option value="Tratamiento de Cuidado de Manos ($15.000)">Spa de Manos (Exfoliación+Parafina+Masaje) - $15.000</option>
+                            <option value="Tratamiento de Cuidado de Pies ($15.000)">Spa de Pies (Exfoliación+Parafina+Masaje) - $15.000</option>
+                        </optgroup>
+                        <optgroup label="Pestañas y Cejas">
+                            <option value="Perfilado de Cejas con Pinza ($19.000)">Perfilado de Cejas con Pinza - $19.000</option>
+                            <option value="Laminado de Cejas + Perfilado ($35.000)">Laminado de Cejas + Perfilado - $35.000</option>
+                            <option value="Lifting de Pestañas ($38.000)">Lifting de Pestañas - $38.000</option>
+                            <option value="Extensiones de Pestañas (Desde $38.000)">Extensiones de Pestañas - Desde $38.000</option>
+                        </optgroup>
+                        <optgroup label="Masajes y Rostro">
+                            <option value="Masaje Descontracturante 30 min">Masaje Descontracturante 30 min - Consultar precio</option>
+                            <option value="Masaje Descontracturante 45 min">Masaje Descontracturante 45 min - Consultar precio</option>
+                            <option value="Limpieza Facial Profunda 45 min">Limpieza Facial Profunda 45 min - Consultar precio</option>
+                            <option value="Podo-estética Clínica ($45.000)">Podo-estética Clínica - $45.000</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="name">Nombre Completo</label>
+                    <input type="text" id="name" placeholder="Ej. Ana García" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Teléfono (WhatsApp)</label>
+                    <input type="tel" id="phone" placeholder="Ej. +54 9 11 1234 5678" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="date">Fecha de Preferencia (Lunes a Sábado)</label>
+                    <input type="date" id="date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="time">Hora de Preferencia (10:00 a 20:00 hs)</label>
+                    <input type="time" id="time" min="10:00" max="20:00" required>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    📱 Reservar Turno por WhatsApp
+                </button>
+            </form>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>© 2026 BONH GROUP STUDIO - Recoleta, CABA</p>
+        <p>Atención únicamente con cita previa y abono del 30% de seña</p>
+    </footer>
+
+    <script>
+        // Switch between category panels
+        function switchTab(categoryId) {
+            document.querySelectorAll('.category-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(categoryId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        // Select service from list and smooth scroll to form
+        function selectService(serviceValue) {
+            const selectElement = document.getElementById('service');
+            // Clean up section specific tags if any
+            if(serviceValue.includes(' - Sección Facial')) {
+                selectElement.value = "Perfilado de Cejas con Pinza ($19.000)";
+            } else {
+                selectElement.value = serviceValue;
+            }
+            
+            document.getElementById('formulario-reserva').scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+        }
+
+        // Send booking data to WhatsApp
+        function sendToWhatsApp(event) {
+            event.preventDefault();
+
+            const phoneNumber = "5491124949196"; // Your WhatsApp with country code
+            
+            const name = document.getElementById('name').value;
+            const phone = document.getElementById('phone').value;
+            const service = document.getElementById('service').value;
+            const date = document.getElementById('date').value;
+            const time = document.getElementById('time').value;
+
+            // Format date visually (YYYY-MM-DD to DD/MM/YYYY)
+            const dateParts = date.split('-');
+            const formattedDate = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+
+            // Automatic message sent to your phone (Translated to Spanish)
+            const message = `¡Hola! Me gustaría reservar un turno premium en BONH GROUP STUDIO.%0A%0A` +
+                            `📌 *Detalles del Turno:*%0A` +
+                            `• *Cliente:* ${name}%0A` +
+                            `• *WhatsApp:* ${phone}%0A` +
+                            `• *Servicio:* ${service}%0A` +
+                            `• *Fecha:* ${formattedDate}%0A` +
+                            `• *Hora:* ${time} hs%0A%0A` +
+                            `⚠️ *Aviso:* Entiendo que el turno solo se confirma abonando una seña del 30% y que las cancelaciones deben realizarse con 24 horas de anticipación.`;
+
+            // Open WhatsApp API
+            const whatsappUrl = `https://api.whatsapp.com/send?phone=${phoneNumber}&text=${message}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // Block sundays from calendar input
+        const dateInput = document.getElementById('date');
+        dateInput.addEventListener('input', function(e){
+            const day = new Date(this.value).getUTCDay();
+            if([0].includes(day)){ // 0 stands for Sunday
+                e.preventDefault();
+                this.value = '';
+                alert('Atendemos de Lunes a Sábados. Por favor, elige otra fecha.');
+            }
+        });
+    </script>
+</body>
+</html>
